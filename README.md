@@ -14,13 +14,13 @@ Built with Kotlin and Jetpack Compose. Hotel data is stored on the device with R
 
 ### Staff (signed in)
 - **Dashboard:** current guests with their balance, free rooms, free parking and revenue; filter by room type.
-- **Check-in:** guest name, nights, room type and optional vehicle (car, motorcycle or truck) with plate scan; the bill is calculated before saving.
+- **Check-in:** guest name, nights, room type and optional vehicle (car, motorcycle or truck); the plate is typed or read by a simulated camera scan. The bill is calculated before saving.
 - **Guest details:** room, parking spot, check-in and check-out time, bill, payments and balance; an overdue stay is flagged.
 - **Payments:** cash or card in KZT, USD, EUR, RUB or CNY. Foreign amounts are converted with the saved rate and recorded with the name of the staff member who took them. Payments can be deleted with confirmation.
 - **Edit:** change name, nights or vehicle. A change that would make the bill lower than the amount already paid is rejected.
 - **Check-out:** available once the bill is paid, with Undo in the snackbar.
 - **History:** past stays with room and parking revenue. A stay can be restored if its room and parking spot are still free, or deleted.
-- **Profile:** name, position and email stored in Firestore and editable; number and total of payments taken by this staff member; notification status; log out.
+- **Profile:** name, position and email stored in Firestore; name and position are editable. Number and total of payments taken by this staff member; notification status; log out.
 
 ### Business rules
 
@@ -57,7 +57,9 @@ The navigation graph is split by role:
 - Guest routes: `lobby`, `signin`, `signup`, `rates`
 - Staff routes: `dashboard`, `checkin`, `guest/{id}`, `edit/{id}`, `history`, `profile`
 
-The start destination depends on the current session, which Firebase keeps across restarts. Staff screens render nothing without a signed-in user. Logging out returns to the lobby and clears the back stack.
+The start destination depends on the current session, which Firebase keeps across restarts. Staff screens render nothing without a signed-in user. Logging out returns to the lobby, clears the back stack and removes check-out reminders from the notification shade; reminders are not shown while nobody is signed in.
+
+Hotel data is stored on the device, so the app models a shared reception phone: every staff account signed in on it works with the same guests, and each payment records who took it.
 
 Authentication errors (wrong email or password, email already in use, weak password, no connection, too many attempts) are shown as readable messages on the form.
 

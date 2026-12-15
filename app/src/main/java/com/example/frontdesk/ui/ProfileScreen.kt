@@ -69,7 +69,11 @@ fun ProfileScreen(
             .padding(padding)
         val profile = state.profile
         when {
-            profile == null && state.error != null -> ErrorState(state.error, onRetry, modifier)
+            // Log out stays reachable when the profile can't be loaded
+            profile == null && state.error != null -> Column(modifier.padding(16.dp)) {
+                ErrorState(state.error, onRetry, Modifier.weight(1f))
+                LogOutButton(onClick = { confirmSignOut = true })
+            }
             profile == null -> LoadingState("Loading your profile…", modifier)
             else -> Column(
                 modifier = modifier
@@ -111,13 +115,7 @@ fun ProfileScreen(
                         }
                     }
                 }
-                OutlinedButton(
-                    onClick = { confirmSignOut = true },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Log out")
-                }
+                LogOutButton(onClick = { confirmSignOut = true })
             }
         }
 
@@ -185,5 +183,16 @@ fun ProfileForm(profile: UserProfile, saving: Boolean, error: String?, onSave: (
                 TextButton(onClick = onCancel, enabled = !saving) { Text("Cancel") }
             }
         }
+    }
+}
+
+@Composable
+private fun LogOutButton(onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text("Log out")
     }
 }

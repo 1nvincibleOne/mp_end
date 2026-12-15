@@ -73,6 +73,11 @@ object Notifications {
         show(context, RATES_ID, notification)
     }
 
+    // After log out: reminders show guest names and balances
+    fun clearAll(context: Context) {
+        NotificationManagerCompat.from(context).cancelAll()
+    }
+
     @SuppressLint("MissingPermission") // checked in canNotify
     private fun show(context: Context, id: Int, notification: android.app.Notification) {
         if (canNotify(context)) NotificationManagerCompat.from(context).notify(id, notification)

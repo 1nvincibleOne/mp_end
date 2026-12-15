@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.compose.ui.platform.LocalContext
+import com.example.frontdesk.work.Notifications
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -35,7 +37,9 @@ fun FrontDeskApp(
     val startDestination = remember { if (authViewModel.user.value != null) "dashboard" else "lobby" }
 
     // Signed out (log out or an ended session) while on a staff screen: back to the lobby
+    val context = LocalContext.current
     LaunchedEffect(user) {
+        if (user == null) Notifications.clearAll(context)
         if (user == null && navController.currentDestination?.route in staffRoutes) {
             navController.navigate("lobby") { popUpTo(navController.graph.id) { inclusive = true } }
         }

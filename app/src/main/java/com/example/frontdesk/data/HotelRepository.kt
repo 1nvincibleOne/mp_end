@@ -16,6 +16,7 @@ import com.example.frontdesk.work.BackgroundWork
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -153,8 +154,8 @@ class HotelRepository(
         if (balance <= 0) return@withLock PaymentResult.Error("The bill is already paid")
 
         var amountKzt: Int
-        // A foreign amount rarely converts to the exact tenge. Short by less than one cent of
-        // that currency counts as the full balance, so rounding never leaves a few tenge unpaid
+        // A foreign amount rarely converts to the exact tenge. Within one cent of that currency,
+        // above or below, it counts as the full balance
         var roundingGap = 0
         if (currency == "KZT") {
             amountKzt = amount.roundToInt()
@@ -165,15 +166,8 @@ class HotelRepository(
             roundingGap = ceil(0.01 / rate.perKzt).toInt()
         }
         if (amountKzt <= 0) return@withLock PaymentResult.Error("The amount is too small")
-        if (amountKzt < balance && balance - amountKzt <= roundingGap) amountKzt = balance
-        if (amountKzt > balance) {
-            // A foreign amount rarely converts to the exact tenge; up to 1% over counts as the full balance
-            if (currency != "KZT" && amountKzt <= balance * 1.01) {
-                amountKzt = balance
-            } else {
-                return@withLock PaymentResult.Error("That is more than the balance of ${formatKzt(balance)}")
-            }
-        }
+        if (abs(amountKzt - balance) <= roundingGap) amountKzt = balance
+        if (amountKzt > balance) return@withLock PaymentResult.Error("That is more than the balance of ${formatKzt(balance)}")
 
         val payment = Payment(
             stayId = stayId,

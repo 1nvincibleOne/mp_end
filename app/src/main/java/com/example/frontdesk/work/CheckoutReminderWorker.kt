@@ -10,6 +10,8 @@ import com.example.frontdesk.data.local.StayStatus
 class CheckoutReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val app = applicationContext as FrontDeskApplication
+        // Guest names and balances are only for signed-in staff
+        if (app.authRepository.currentUser == null) return Result.success()
         val record = app.hotelRepository.getRecord(inputData.getLong(KEY_STAY_ID, -1))
         // The guest may have left early or been deleted since the reminder was planned
         if (record != null && record.stay.status == StayStatus.CHECKED_IN) {
